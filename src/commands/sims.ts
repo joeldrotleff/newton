@@ -1,11 +1,11 @@
 import { Table } from "@cliffy/table";
 import { isAppStoreCompatible, listSimulators, resolveSimulator } from "../ios/simulator.ts";
-import { loadConfig } from "../ios/config.ts";
+import { loadSchemeConfig } from "../ios/config.ts";
 import { SimsCliOptions } from "./options.ts";
 
 // Lists simulators for the configured platform and marks Newton's default choice.
 export async function simsCommand(opts: SimsCliOptions): Promise<void> {
-  const config = await loadConfig();
+  const config = await loadSchemeConfig(opts.scheme);
   const platform = config.platform === "watchos" ? "watchos" : "ios";
   const devices = await listSimulators(platform);
   // Mirror resolveSimulator's selection so the '*' marker matches what `run` would launch.

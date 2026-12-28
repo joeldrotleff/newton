@@ -100,6 +100,7 @@ export function buildCli(overrides: Partial<CliDependencies> = {}) {
         .description(
           "List installed simulators for the configured platform and mark Newton's default choice.",
         )
+        .option("--scheme <name:string>", "Use this scheme and its platform from newton.json")
         .option("--idiom <idiom:idiom>", "Filter to iphone or ipad simulators")
         .option(
           "--app-store <idiom:idiom>",
@@ -207,7 +208,7 @@ export function buildCli(overrides: Partial<CliDependencies> = {}) {
       new Command()
         .type("idiom", idiomType)
         .description("Build the configured scheme for its Apple platform destination.")
-        .option("--scheme <name:string>", "Override the scheme from newton.json")
+        .option("--scheme <name:string>", "Use this scheme and its platform from newton.json")
         // Removed flag, kept hidden so we can explain its removal instead of "unknown option".
         .option("--configuration <name:string>", "Removed; the scheme decides its configuration.", {
           hidden: true,
@@ -239,6 +240,7 @@ export function buildCli(overrides: Partial<CliDependencies> = {}) {
       new Command()
         .type("idiom", idiomType)
         .description("Run the configured scheme's tests on a simulator or connected device.")
+        .option("--scheme <name:string>", "Use this scheme and its platform from newton.json")
         .option("--sim <name:string>", "Exact simulator name")
         .option("--udid <id:string>", "Exact simulator UDID")
         .option("--idiom <idiom:idiom>", "Device idiom (iphone or ipad) for simulator selection")
@@ -277,7 +279,7 @@ export function buildCli(overrides: Partial<CliDependencies> = {}) {
         .type("idiom", idiomType)
         .description("Build and launch the app on its configured Apple platform.")
         .arguments("[appArgs...:string]")
-        .option("--scheme <name:string>", "Override the scheme from newton.json")
+        .option("--scheme <name:string>", "Use this scheme and its platform from newton.json")
         // Removed flag, kept hidden so we can explain its removal instead of "unknown option".
         .option("--configuration <name:string>", "Removed; the scheme decides its configuration.", {
           hidden: true,
@@ -305,6 +307,7 @@ export function buildCli(overrides: Partial<CliDependencies> = {}) {
         .example("Pass app arguments", "newton run -- -LocalTestMode YES")
         .example("Active compile flag", "newton run -D LOCALHOST_BACKEND")
         .example("Run an alternate scheme", "newton run --device --scheme QuestDev")
+        .example("Run a watch scheme", "newton run --scheme MyWatchApp --device --detach")
         .action(function (options, ...appArgs) {
           return run(options, [...appArgs, ...this.getLiteralArgs()]);
         }),
@@ -317,6 +320,7 @@ export function buildCli(overrides: Partial<CliDependencies> = {}) {
       new Command()
         .type("idiom", idiomType)
         .description("Record video from the selected simulator. Press Ctrl-C to stop.")
+        .option("--scheme <name:string>", "Use this scheme and its platform from newton.json")
         .option("--sim <name:string>", "Simulator name")
         .option("--udid <id:string>", "Simulator UDID")
         .option("--idiom <idiom:idiom>", "Device idiom (iphone or ipad) for simulator selection")
@@ -335,6 +339,7 @@ export function buildCli(overrides: Partial<CliDependencies> = {}) {
         .type("idiom", idiomType)
         .type("display", displayType)
         .description("Capture a screenshot from the selected simulator.")
+        .option("--scheme <name:string>", "Use this scheme and its platform from newton.json")
         .option("--sim <name:string>", "Simulator name")
         .option("--udid <id:string>", "Simulator UDID")
         .option("--idiom <idiom:idiom>", "Device idiom (iphone or ipad) for simulator selection")
@@ -363,6 +368,7 @@ export function buildCli(overrides: Partial<CliDependencies> = {}) {
           'Capture an app-registered SwiftUI preview by name as a simulator screenshot. Requires DEBUG app-side code: read UserDefaults(key: "NewtonPreview") and route to a view that renders the named preview. See the README for a full setup guide.',
         )
         .arguments("<name:string> [appArgs...:string]")
+        .option("--scheme <name:string>", "Use this scheme and its platform from newton.json")
         .option("--sim <name:string>", "Exact simulator name")
         .option("--udid <id:string>", "Exact simulator UDID")
         .option("--idiom <idiom:idiom>", "Device idiom (iphone or ipad) for simulator selection")

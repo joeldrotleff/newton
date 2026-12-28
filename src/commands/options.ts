@@ -1,4 +1,4 @@
-import { ApplePlatform, loadConfig } from "../ios/config.ts";
+import { ApplePlatform, loadSchemeConfig } from "../ios/config.ts";
 import { RunOptions } from "../ios/run.ts";
 import { ScreenshotDisplay } from "../ios/screenshot.ts";
 import { fail } from "../util/errors.ts";
@@ -35,6 +35,7 @@ export interface RunCliOptions {
 }
 
 export interface TestCliOptions {
+  scheme?: string;
   sim?: string;
   udid?: string;
   idiom?: "iphone" | "ipad";
@@ -45,6 +46,7 @@ export interface TestCliOptions {
 }
 
 export interface RecordCliOptions {
+  scheme?: string;
   output?: string;
   duration?: number;
   sim?: string;
@@ -53,6 +55,7 @@ export interface RecordCliOptions {
 }
 
 export interface ScreenshotCliOptions {
+  scheme?: string;
   output?: string;
   display?: ScreenshotDisplay;
   inlineWidth?: number;
@@ -71,6 +74,7 @@ export interface PreviewCliOptions extends RunCliOptions {
 }
 
 export interface SimsCliOptions {
+  scheme?: string;
   idiom?: "iphone" | "ipad";
   appStore?: "iphone" | "ipad";
 }
@@ -89,7 +93,7 @@ export async function resolveRunOptions(
   opts: RunCliOptions,
   appArgs: string[] = [],
 ): Promise<RunOptions> {
-  const config = await loadConfig();
+  const config = await loadSchemeConfig(opts.scheme);
   // --device (with or without a value) selects a connected device; otherwise use the simulator.
   const deviceName = typeof opts.device === "string" ? opts.device : undefined;
   const target = opts.device ? "device" : "sim";
@@ -106,12 +110,18 @@ export async function resolveRunOptions(
 
   // --scheme overrides newton.json so a single project can run multiple schemes
   // (e.g. a QuestDev build) without editing the file.
-  const scheme = opts.scheme ?? config.scheme;
   const platform = config.platform ?? "ios";
+  if (platform === "macos" && (opts.device || opts.sim || opts.udid)) {
+    fail(
+      `Scheme "${config.scheme}" runs on this Mac, so --device, --sim, and --udid don't apply.\n` +
+        `To run another platform's scheme, pass --scheme and list it in newton.json:\n` +
+        `  "schemes": { "MyWatchApp": { "platform": "watchos" } }`,
+    );
+  }
 
   return {
     platform,
-    scheme,
+    scheme: config.scheme,
     project: config.project,
     workspace: config.workspace,
     target: platform === "macos" ? "mac" : target,
@@ -134,7 +144,7 @@ export async function resolveRunOptions(
 }
 
 export async function resolveScreenshotOptions(opts: ScreenshotCliOptions) {
-  const config = await loadConfig();
+  const config = await loadSchemeConfig(opts.scheme);
   return {
     platform: config.platform === "watchos" ? "watchos" as const : "ios" as const,
     output: opts.output,

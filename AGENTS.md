@@ -47,6 +47,9 @@ deno run --allow-run --allow-read --allow-write --allow-env src/main.ts <subcomm
   `-configuration` and finds the built app by asking `xcodebuild -showBuildSettings`. CLI flags only
   cover runtime concerns (scheme override, idiom, device target, logging, verbose). Arguments after
   `--` go to the app. See commit `849c6b2`.
+- **One project can cover several platforms.** `schemes` in `newton.json` maps a scheme to its
+  platform, and `loadSchemeConfig(opts.scheme)` applies it. Commands that build or pick a simulator
+  must use it instead of `loadConfig()`. There is no `--platform` flag on these commands.
 - **DerivedData** always lives at `.newton/DerivedData`
   ([defaultDerivedDataPath](src/ios/project.ts#L77)). There is no override flag.
 - **Build logs** are written to `.newton/logs/<timestamp>.log` by

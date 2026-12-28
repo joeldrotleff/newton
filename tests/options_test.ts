@@ -1,5 +1,5 @@
 import { assertEquals, assertRejects } from "@std/assert";
-import { resolveRunOptions } from "../src/commands/options.ts";
+import { resolveRunOptions, resolveScreenshotOptions } from "../src/commands/options.ts";
 import { CONFIG_FILE } from "../src/ios/config.ts";
 
 Deno.test("resolveRunOptions rejects the removed --configuration flag with guidance", async () => {
@@ -192,6 +192,58 @@ Deno.test("resolveRunOptions forwards app arguments", async () => {
     assertEquals(options.target, "sim");
     assertEquals(options.udid, "SIMULATOR-UDID");
     assertEquals(options.appArgs, ["-LocalTestMode", "YES"]);
+  } finally {
+    Deno.chdir(cwd);
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+const MAC_AND_WATCH_CONFIG = {
+  platform: "macos",
+  scheme: "SwimMac",
+  project: "Swim.xcodeproj",
+  preferredSimulator: "Top-level simulator",
+  schemes: { SwimWatch: { platform: "watchos" } },
+};
+
+Deno.test("--scheme switches to that scheme's platform and simulator preference", async () => {
+  const cwd = Deno.cwd();
+  const tempDir = await Deno.makeTempDir();
+  try {
+    Deno.chdir(tempDir);
+    await Deno.writeTextFile(CONFIG_FILE, JSON.stringify(MAC_AND_WATCH_CONFIG));
+
+    const mac = await resolveRunOptions({});
+    const watchDevice = await resolveRunOptions({ scheme: "SwimWatch", device: true });
+    const watchSimulator = await resolveRunOptions({ scheme: "SwimWatch" });
+    const unlisted = await resolveRunOptions({ scheme: "SwimMacBeta" });
+    const watchScreenshot = await resolveScreenshotOptions({ scheme: "SwimWatch" });
+
+    assertEquals([mac.scheme, mac.platform, mac.target], ["SwimMac", "macos", "mac"]);
+    assertEquals(
+      [watchDevice.scheme, watchDevice.platform, watchDevice.target],
+      ["SwimWatch", "watchos", "device"],
+    );
+    assertEquals([watchSimulator.platform, watchSimulator.target], ["watchos", "sim"]);
+    assertEquals(watchSimulator.preferred, undefined);
+    assertEquals([unlisted.platform, unlisted.target], ["macos", "mac"]);
+    assertEquals(watchScreenshot.platform, "watchos");
+  } finally {
+    Deno.chdir(cwd);
+    await Deno.remove(tempDir, { recursive: true });
+  }
+});
+
+Deno.test("resolveRunOptions rejects device and simulator flags for a Mac scheme", async () => {
+  const cwd = Deno.cwd();
+  const tempDir = await Deno.makeTempDir();
+  try {
+    Deno.chdir(tempDir);
+    await Deno.writeTextFile(CONFIG_FILE, JSON.stringify(MAC_AND_WATCH_CONFIG));
+
+    for (const flags of [{ device: true }, { sim: "Apple Watch" }, { udid: "WATCH-UDID" }]) {
+      await assertRejects(() => resolveRunOptions(flags), Error, "runs on this Mac");
+    }
   } finally {
     Deno.chdir(cwd);
     await Deno.remove(tempDir, { recursive: true });

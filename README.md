@@ -108,14 +108,40 @@ Example `newton.json`:
   "platform": "ios",
   "scheme": "MyApp",
   "project": "ios/MyApp.xcodeproj",
-  "configuration": "Debug",
-  "appName": "MyApp",
   "preferredSimulator": "iPhone 17"
 }
 ```
 
 Use `workspace` instead of `project` when the selected Xcode container is an `.xcworkspace`. All
 fields are optional; `newton init` writes them based on the current Xcode project.
+
+### Several platforms in one project
+
+`platform` and `scheme` set the default app. List any scheme that runs on another platform under
+`schemes`:
+
+```json
+{
+  "platform": "macos",
+  "scheme": "MyMacApp",
+  "project": "MyApp.xcodeproj",
+  "schemes": {
+    "MyWatchApp": { "platform": "watchos", "preferredSimulator": "Apple Watch Series 11 (46mm)" }
+  }
+}
+```
+
+`--scheme` then picks the platform too:
+
+```sh
+newton run --detach                                # Mac app
+newton run --scheme MyWatchApp --detach            # watch simulator
+newton run --scheme MyWatchApp --device --detach   # connected Apple Watch
+newton screenshot --scheme MyWatchApp
+```
+
+`build`, `test`, `run`, `sims`, `screenshot`, `record`, and `preview` accept `--scheme`. A scheme
+that isn't listed uses the top-level `platform`. `preferredSimulator` is optional.
 
 ## Command reference
 

@@ -9,12 +9,18 @@ export type { ApplePlatform } from "./platform.ts";
 
 export const CONFIG_FILE = "newton.json";
 
+export interface SchemeConfig {
+  platform: ApplePlatform;
+  preferredSimulator?: string;
+}
+
 export interface NewtonConfig {
   platform?: ApplePlatform;
   scheme?: string;
   project?: string;
   workspace?: string;
   preferredSimulator?: string;
+  schemes?: Record<string, SchemeConfig>;
 }
 
 // Formerly written by `newton init`; the scheme decides these now, and stale
@@ -35,6 +41,19 @@ export async function loadConfig(cwd = Deno.cwd()): Promise<NewtonConfig> {
     );
   }
   return config;
+}
+
+export async function loadSchemeConfig(schemeOverride?: string): Promise<NewtonConfig> {
+  const config = await loadConfig();
+  const scheme = schemeOverride ?? config.scheme;
+  const schemeConfig = scheme ? config.schemes?.[scheme] : undefined;
+  if (!schemeConfig) return { ...config, scheme };
+  return {
+    ...config,
+    scheme,
+    platform: schemeConfig.platform,
+    preferredSimulator: schemeConfig.preferredSimulator,
+  };
 }
 
 export async function missingRequiredConfigFieldMessage(

@@ -64,6 +64,8 @@ Deno.test("buildArgs targets a connected device with id= destination and no sim 
 
   assertEquals(args.includes("platform=iOS,id=HARDWARE-UDID"), true);
   assertEquals(args.includes("CODE_SIGN_IDENTITY=-"), false);
+  assertEquals(args.includes("-allowProvisioningUpdates"), true);
+  assertEquals(args.includes("-allowProvisioningDeviceRegistration"), true);
 });
 
 Deno.test("buildArgs targets a connected Apple Watch", () => {
@@ -77,6 +79,7 @@ Deno.test("buildArgs targets a connected Apple Watch", () => {
 
   assertEquals(args.includes("platform=watchOS,id=WATCH-HARDWARE-UDID"), true);
   assertEquals(args.includes("-allowProvisioningUpdates"), true);
+  assertEquals(args.includes("-allowProvisioningDeviceRegistration"), true);
 });
 
 Deno.test("buildArgs falls back to identifier when device hardwareUdid is missing", () => {

@@ -119,7 +119,9 @@ function xcodebuildArgs(options: BuildOptions, actions: string[]): string[] {
     // Let xcodebuild register App IDs, enable capabilities, and create/update
     // provisioning profiles for device builds — the Xcode GUI does this silently,
     // but the CLI won't touch the portal without this flag (e.g. a new bundle id).
-    ...(options.target === "device" ? ["-allowProvisioningUpdates"] : []),
+    ...(options.target === "device"
+      ? ["-allowProvisioningUpdates", "-allowProvisioningDeviceRegistration"]
+      : []),
     ...swiftFlagsArgs(options.swiftFlags),
     ...actions,
   ];
